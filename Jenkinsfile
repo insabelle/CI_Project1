@@ -1,7 +1,11 @@
 pipeline {
     agent any
     stages {
-        stage('Clonage') {
+        stage('Nettoyage Workspace') {
+    steps {
+        deleteDir()
+    }
+}       stage('Clonage') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/insabelle/CI_Project1.git'
