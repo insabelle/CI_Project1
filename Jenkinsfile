@@ -4,7 +4,7 @@ pipeline {
         stage('Clonage') {
             steps {
                 git branch: 'main',
-                    url: https://github.com/insabelle/CI_Project1.git
+                    url: 'https://github.com/insabelle/CI_Project1.git'
             }
         }
         stage('Vérification Python') {
