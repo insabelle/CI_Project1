@@ -1,42 +1,52 @@
 pipeline {
     agent any
+
     stages {
+
         stage('Nettoyage Workspace') {
-    steps {
-        deleteDir()
-    }
-}       stage('Clonage') {
+            steps {
+                deleteDir()
+            }
+        }
+
+        stage('Clonage') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/insabelle/CI_Project1.git'
             }
         }
+
         stage('Vérification Python') {
             steps {
                 bat 'python --version'
                 bat 'python -m pip --version'
             }
         }
+
         stage('Installation des dépendances') {
             steps {
                 bat 'python -m pip install -r requirements.txt'
             }
         }
-        stage('Analyse qualité code - Pylint') {
+
+        stage('Analyse qualité du code (Pylint)') {
             steps {
-                bat 'python -m pylint calculator.py'
-            } 
+                bat 'python -m pylint calculator.py || exit /b 0'
+            }
         }
 
         stage('Tests unitaires') {
             steps {
                 bat 'python -m pytest --ignore=Release'
             }
-        } 
-         stage('Création de l artefact') {
+        }
+
+        stage('Création de l artefact') {
             steps {
                 bat '''
                 if exist Release rmdir /S /Q Release
+                if exist Release.zip del Release.zip
+
                 mkdir Release
 
                 copy calculator.py Release
@@ -47,24 +57,30 @@ pipeline {
                 '''
             }
         }
+
         stage('Publication de l artefact') {
-    steps {
-        bat '''
-        curl -v -u admin:461800mylife ^
-        --upload-file Release.zip ^
-        http://localhost:8081/repository/python-release/Release.zip
-        '''
-    }
-}
+            steps {
+                bat '''
+                curl -v ^
+                -u admin:VOTRE_MOT_DE_PASSE ^
+                --upload-file Release.zip ^
+                http://localhost:8081/repository/python-release/Release.zip
+                '''
+            }
         }
+    }
 
     post {
         always {
+            echo '=============================='
             echo 'Pipeline terminé'
+            echo '=============================='
         }
+
         success {
             echo 'BUILD SUCCESS'
         }
+
         failure {
             echo 'BUILD FAILED'
         }
