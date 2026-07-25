@@ -62,7 +62,7 @@ pipeline {
             steps {
                 bat '''
                 curl -v ^
-                -u admin:VOTRE_MOT_DE_PASSE ^
+                -u admin:461800mylife ^
                 --upload-file Release.zip ^
                 http://localhost:8081/repository/python-release/Release.zip
                 '''
